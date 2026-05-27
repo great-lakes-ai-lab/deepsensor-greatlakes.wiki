@@ -78,7 +78,20 @@ GPU acceleration is recommended for training larger models.
 
 ## Apple (M-series Macs)
 
-<<JEREMY TO WRITE HERE>>
+Apple's M4 and M5 GPUS with MPS (Metal Performance Shaders) don't natively support `float64` datatype. Running the deepsensor framework (and likely any torch/tensorflow) processes with `float64` will result in: 
+`TypeError: Cannot convert a MPS Tensor to float64 dtype as the MPS framework doesn't support float64. Please use float32 instead.`
+
+Setting the default torch to use `float32` and casting tasked data to `float32` the error still raises from the [neuralprocesses](https://github.com/wesselb/neuralprocesses) that `deepsensor` runs, since the code promotes everything to `float64`. To fix locally there is a simple  change in the (model/loglik.py)[https://github.com/wesselb/neuralprocesses/blob/main/neuralprocesses/model/loglik.py] file. The change is a one-liner on line 49:
+
+```diff
+- 49 float64 = B.promote_dtypes(float, np.float64)
++ 49 float64 = B.promote_dtypes(float, np.float32)
+```
+
+Note that this will doesn't change the float64 object in the namespace, but simply changes what `B.promote_dtypes` promotes to. It is possible that this type of error may arise on other deepsensor functions that call neuralproceses and likely a similar type fix would be needed. 
+
+
+You can track the issue at neuralproceses [here](https://github.com/wesselb/neuralprocesses/issues/28)
 
 ## NVIDIA CUDA
 
