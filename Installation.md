@@ -93,6 +93,14 @@ Note that this will doesn't change the float64 object in the namespace, but simp
 
 You can track the issue at neuralproceses [here](https://github.com/wesselb/neuralprocesses/issues/28)
 
+Update 2026-06-01: Following the above tracker the issue can also be fixed in /deepsensor/model/convnp.py source code:
+```diff
++ 33 import torch
+  919 context_data, xt, yt, model_kwargs = convert_task_to_nps_args(task)
++ 920 model_kwargs.update({'dtype_lik': torch.float32})
+``` 
+instead of touching the neuralprocesses source code. Not sure which is better but both will allow MPS. 
+
 ## NVIDIA CUDA
 
 Install a CUDA-enabled version of PyTorch following the official PyTorch installation instructions.
